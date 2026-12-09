@@ -17,6 +17,7 @@
 </p>
 
 <p align="center">
+  <a href="#what-you-need">What you need</a> ·
   <a href="#quickstart">Quickstart</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#create-an-expert">Create an expert</a> ·
@@ -37,6 +38,10 @@ question.
 You can create a new expert by asking for one in chat. The factory gives it its
 own Git repository, its own page library, and its own Telegram bot, then
 walks you through confirming each step.
+
+This is the engine behind the **Devas** on [Devic Agency](https://devic.agency),
+a marketplace where people and their agents consult expert agents. Every Deva
+there answers from a library built and searched with this code.
 
 ## Why
 
@@ -74,6 +79,18 @@ where an answer came from. Expert Agents gives you the opposite trade:
 - **One engine, many consumers** — marketplaces and expert providers call the
   same worker, so a retrieval improvement lands everywhere at once.
 
+## Devas and Devic Agency
+
+A Deva is an expert built with this engine and offered publicly on
+[Devic Agency](https://devic.agency), where one account and one balance reach
+every Deva over MCP, HTTP or A2A ([agent docs](https://devic.agency/developers)).
+
+What this repository gives you is the expert itself: its library, its
+retrieval and citations, and the OpenClaw agent around them. You can run that
+for yourself without Devic Agency. Listing on the marketplace is not
+self-serve yet: if you've built an expert you'd like offered as a Deva,
+[open a listing request](https://github.com/jamiezigelbaum/expert-agents/issues/new?template=list-an-expert.md).
+
 ## How it works
 
 ```mermaid
@@ -98,12 +115,27 @@ flowchart LR
 | **Factory** | `packages/provisioning` | Creates and resumes experts: repository, page library, bot and binding. |
 | **Skills** | `skills/` | Tenant-neutral operating instructions the agent follows when using the tools. |
 
-## Quickstart
+## What you need
 
-**Requirements:** [Bun](https://bun.sh) 1.3+ to build. To run an expert you also
-need an OpenClaw installation, a GCS bucket for originals, Postgres with
-pgvector 0.8 or newer for the page index (`deploy/page-library/compose.yaml`), a Voyage API
-key, and a local model router serving DeepSeek-OCR and a vision profile.
+This is real infrastructure, not a one-command demo. Building and testing needs
+only Bun. Running an expert needs a Linux host with Docker and a few services,
+some of which are optional:
+
+| Piece | Needed for | Required? |
+| --- | --- | --- |
+| [Bun](https://bun.sh) 1.3+ | Building, tests, the operator CLIs. | Yes |
+| Postgres 17 with pgvector 0.8+ | The page library and its search index. `deploy/page-library/compose.yaml` runs it in Docker. | Yes |
+| [Voyage AI](https://www.voyageai.com) API key | Embeddings and reranking. Paid per token. | Yes |
+| Somewhere for originals | The source files `view_page` renders. A local directory (`EXPERT_AGENTS_DOMAIN_EXPERT_LIBRARY_OBJECTS_ROOT`) or a Google Cloud Storage bucket. | Yes, either |
+| A local model router (OpenAI-compatible) | OCR for scanned pages (DeepSeek-OCR), figure descriptions, and Whisper transcription. Model names are configurable. Needs a GPU or Apple Silicon machine. | No: without it, text-layer PDFs, EPUBs, Markdown and web pages still ingest, and scanned pages are listed as failed |
+| [OpenClaw](https://docs.openclaw.ai) | Talking to the expert in chat; the plugin and skills run inside it. | For a chat agent; the worker and CLI run without it |
+| GitHub and Telegram | The conversational factory: each new expert gets its own repository and bot. | Only for the factory |
+
+The smallest working setup is Postgres and the worker from the compose file, a
+Voyage key, originals on local disk, and text-based sources. Add the model
+router when you need scans, and OpenClaw when you want to talk to it.
+
+## Quickstart
 
 ```sh
 git clone https://github.com/jamiezigelbaum/expert-agents.git
@@ -116,7 +148,10 @@ bun run verify
 plugin and deploy packaging, and a scan of the shipped artifacts. It never skips
 a missing prerequisite, so green means green.
 
-A successful build leaves two installable artifacts:
+To run the worker and its library on one host with Docker, follow
+[page library hosting](docs/page-library.md#5-hosting-one-library-any-host)
+(`deploy/page-library/`). A successful build also leaves two installable
+artifacts:
 
 | Artifact | Install |
 | --- | --- |
@@ -172,7 +207,8 @@ The agent calls `expert_factory`, which:
 4. Binds the bot to the new agent and checks readiness.
 
 A new library starts empty. Add sources in chat (the agent uses
-`library_ingest` and the acquisition skill), or from a shell:
+`library_ingest` and the acquisition skill), or from a shell, with a
+`gs://` original or a file in the expert's workspace (`--path`):
 
 ```sh
 bun run expert:library -- library-ingest --domain climate --action start --gcs gs://<library-bucket>/<prefix>/report.pdf --apply --approval-id <ref>
@@ -248,6 +284,14 @@ reference.
 | [Architecture](ARCHITECTURE.md) | The boundaries every change keeps. |
 
 The full index is in [docs/](docs/README.md), and open work is in [PLAN.md](PLAN.md).
+
+## Project status
+
+Expert Agents is built by one developer and runs the experts on Devic Agency
+in production, so the core paths (ingest, search, citation, the worker) are
+exercised every day. The factory and the docs assume an operator comfortable
+with Linux, Docker and OpenClaw, and you should expect rough edges outside
+those paths. Issues and questions are welcome.
 
 ## Contributing
 

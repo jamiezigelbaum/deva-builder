@@ -1,7 +1,7 @@
 # Expert Agents architecture
 
 The product is tenant-neutral machinery for creating and operating expert
-agents: agent planning, grounded managed RAG, source registration, document
+agents: agent planning, grounded retrieval over page libraries, source registration, document
 collaboration, and approval-gated acquisition through bounded adapters. This
 repository is a shared library engine: marketplaces, expert providers, and
 other consumers use it through the domain-expert worker's HTTP interface or as
@@ -18,10 +18,10 @@ manifest, built plugin entry, package metadata, and active skills.
 - No package imports another project's private modules.
 - External knowledge platforms are ordinary public-interface dependencies,
   never privileged runtime dependencies.
-- An owner's personal data (financial, health, credentials, anything Olympus
-  classifies Private or Secret) is not ingested into a cloud corpus; it stays in
-  the owner's local Olympus pipeline. The owner's own documents are classified
-  per document before they are considered for a cloud corpus.
+- Personal data (financial, health, credentials) does not belong in an
+  expert's library. An owner's own documents are judged one by one before they
+  go into a library, and a private shelf lives in its own database
+  ([page library](docs/page-library.md)).
 - Credentials enter only through a task-scoped adapter and are never included
   in tool output, logs, receipts, or Git.
 - Source holdings, workspaces, generated corpora, databases, and logs remain

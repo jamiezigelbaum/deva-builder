@@ -174,7 +174,8 @@ async function commandParse(args: Args): Promise<void> {
   const rows = (await loadSources(args)).slice(0, typeof args.limit === "string" ? Number(args.limit) : undefined);
   const usage = emptyParseUsage();
   const routerUrl = process.env.OCR_ROUTER_URL;
-  const lanes: OcrLanes | undefined = routerUrl ? { routerUrl, deep: process.env.OCR_DEEP_LANE !== "off" } : undefined;
+  const models = { ocr: process.env.OCR_MODEL || undefined, deep: process.env.OCR_DEEP_MODEL || undefined, transcription: process.env.TRANSCRIPTION_MODEL || undefined };
+  const lanes: OcrLanes | undefined = routerUrl ? { routerUrl, deep: process.env.OCR_DEEP_LANE !== "off", models } : undefined;
   if (!lanes && !args["no-ocr"]) throw new Error("OCR_ROUTER_URL is not set (the model router, …/v1); pass --no-ocr to use text layers only");
   await mkdir(out, { recursive: true });
   const opts: ParseOptions = {
@@ -324,6 +325,7 @@ const HELP = `usage:
   bun scripts/library-pages.ts upload   --out <dir> --bucket <bucket> --prefix <library prefix>
   bun scripts/library-pages.ts assemble --out <dir> --tree <dir> [--manifest master.json]
 env: OCR_ROUTER_URL (the model router, …/v1: DeepSeek-OCR and the deep profile), OCR_DEEP_LANE=off (no escalation or figures),
+     OCR_MODEL, OCR_DEEP_MODEL, TRANSCRIPTION_MODEL (model names the router serves; defaults delphi/vision-quality, delphi/vision-deep, delphi/transcription),
      EXPERT_AGENTS_DOMAIN_EXPERT_GOOGLE_ACCESS_TOKEN or gcloud ADC (GCS)`;
 
 export async function main(argv: string[]): Promise<void> {

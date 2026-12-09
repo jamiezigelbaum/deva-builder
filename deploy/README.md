@@ -87,8 +87,8 @@ it exactly like a packaged release. The host needs a git clone over https
 used) and Bun `1.3.14`:
 
 ```sh
-git clone https://github.com/jamiezigelbaum/Expert-Agents.git "$HOME/.rb-tmp/deploy-<sha>"
-cd "$HOME/.rb-tmp/deploy-<sha>" && git checkout <sha>
+git clone https://github.com/jamiezigelbaum/expert-agents.git "$HOME/build/expert-agents-<sha>"
+cd "$HOME/build/expert-agents-<sha>" && git checkout <sha>
 bun install --frozen-lockfile && bun run build && bun run package:deploy
 ```
 
@@ -121,10 +121,7 @@ serving**. It is the domain-keyed routing manifest for the worker. Every expert
 reads a page library ([`page-library.md`](../docs/page-library.md)): an entry
 declares a `pageLibrary` (its `sourceId` in the library database, and a tree `root` only for one served from local disk)
 and the library bucket/prefix its originals live in; an entry without a
-`pageLibrary` is refused. The retired Vertex keys `targetCorpusDisplayName`,
-`servingCorpusDisplayNames`, `retrieval` and `ingestion` are still accepted and
-ignored, so an older routing file keeps loading; remove them at leisure.
-Registrations made through `domain_agent register` (the factory) are
+`pageLibrary` is refused. Registrations made through `domain_agent register` (the factory) are
 page-library entries.
 The value may be strict inline JSON or `@` followed by an absolute JSON-file
 path. If the `@` form is used, provision that file separately with
@@ -384,15 +381,15 @@ Dockerfile invariants (Bun pin, packaged-artifact path, non-root user, example
 routing validity) are part of `bun run verify` through
 `test/dockerfile.test.ts`.
 
-## Residual risk — loopback bearer (accepted 2026-07-31)
+## Known risk — loopback bearer
 
 The gateway plugin authenticates to this worker with a bearer token over
 loopback TCP. While the worker is down (a deploy, or a crash plus the unit's
 five-second restart delay), any local process may bind the worker port,
 capture one request's bearer, release the port, and replay the token against
 the real worker. Exploitation requires prior local code execution as another
-user on this host plus a gateway request landing inside that window; severity
-was assessed Medium by two independent reviews.
+user on this host plus a gateway request landing inside that window; we rate
+it Medium.
 
 The planned fix is a permissioned Unix-domain socket riding the next plugin
 release, with TCP retained as a config-selectable rollback mode. Two hard

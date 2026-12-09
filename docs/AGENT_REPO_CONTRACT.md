@@ -76,10 +76,8 @@ not replace files already present in the checkout.
 
 ## Two skill systems
 
-**Superseding note (2026-07-31):** this section replaces the former owner-only
-classification. Since the 2026-07-30 packaging cutover, every skill in this
-repository's `skills/manifest.json` is distributed as an agent-side skill in
-the OpenClaw plugin package:
+Every skill in this repository's `skills/manifest.json` is distributed as an
+agent-side skill in the OpenClaw plugin package:
 
 - `expert-agent-workshop`: plugin-distributed agent creation and proving workflow;
 - `expert-annas-archive-acquisition`: plugin-distributed bounded acquisition workflow;
@@ -108,8 +106,7 @@ may also load one from a local checkout.
 
 `emoji`, `avatar`, and `serving` are optional; all other fields are required.
 An agent reads its domain's page library ([`page-library.md`](./page-library.md)),
-so it names no corpus. A retired Vertex agent's `targetCorpusDisplayName` is
-still accepted and ignored. Unknown fields are rejected. IDs use lowercase letters, digits, dots,
+so it names no corpus. Unknown fields are rejected. IDs use lowercase letters, digits, dots,
 underscores, and hyphens, begin and end with a letter or digit, and have at most
 128 characters. Human-facing values must be non-empty, trimmed, single-line
 strings.
@@ -282,12 +279,12 @@ content verbatim beyond `LEARNING_VERBATIM_SPAN_LIMIT` characters, refuses a
 draft that names its engagement, and refuses one carrying a high-confidence
 secret pattern. Only a sealed draft can be accepted.
 
-**The opt-out is prospective only** (owner ruling 2026-07-28). Opting out stops
+**The opt-out is prospective only.** Opting out stops
 extraction from that moment and does not unwind learning already accepted.
 Accordingly there is no provenance from an accepted generalization back to an
 engagement and no rebuild-without-it path: `acceptEngagementLearning` takes no
 engagement parameter, so the link cannot be recorded even by mistake. Reversing
-that ruling is an architecture change, not a settings change.
+that rule is an architecture change, not a settings change.
 
 ## Release packaging
 
@@ -376,9 +373,6 @@ in the repository or any machinery artifact. See
 verification workflow.
 
 ## Library files
-
-Agent repositories may delete `library/scope-manifest.json`. This retired Vertex
-artifact is ignored by runtime and repository status checks.
 
 `library/eval-questions.json` follows the strict schema in
 [`RETRIEVAL_EVAL.md`](./RETRIEVAL_EVAL.md). The retrieval gate requires at least

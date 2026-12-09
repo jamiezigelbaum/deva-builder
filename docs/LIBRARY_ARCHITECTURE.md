@@ -7,13 +7,10 @@ manifest. The [page library](page-library.md) parses those originals into
 page-addressed units and searches them; this page describes the library
 contract underneath it.
 
-The Vertex materializer that once imported library objects into per-agent
-Vertex RAG corpora was removed on 2026-11-10 (#78), along with its operator
-commands (`library:materialize`, `library:partition`, `expert:ingest` and the
-owner-lane `expert:library ingest`). Ingest goes through the worker's
-`library_ingest` (`expert:library library-ingest`) or `annas_archive_import`.
+Ingest goes through the worker's `library_ingest` (`expert:library
+library-ingest`) or `annas_archive_import`.
 
-## Owner ruling and boundary
+## Location
 
 The library location is configuration, never a value derived from an agent or
 domain ID:
@@ -188,7 +185,7 @@ half of the `serving` block in `agent.json`
 `excludedSources` is optional. It names individual works, by exact source
 display name or URI, that this deployment never quotes even from a `full`
 corpus. It is a deny list because a public deployment serves the whole shared
-corpus by default (owner ruling 2026-09-09); one corpus can therefore back a
+corpus by default; one corpus can therefore back a
 private expert and a public one, with the public deployment carrying only the
 exceptions.
 

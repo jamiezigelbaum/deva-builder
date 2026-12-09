@@ -87,7 +87,6 @@ worker derives the tree (`<page-library-root>/<domain>`) and the index source
 (the domain id) itself, so a caller cannot name another domain's library. Dynamic registrations persist in
 the worker's private data directory; do not add them to Git. A new registration
 does not modify the static environment routing manifest.
-A legacy registration that names a Vertex corpus loads with that name ignored.
 The registration request does not accept an ingestion-policy override.
 
 The following is a configuration shape, not a command to edit live config. Verify
@@ -119,8 +118,7 @@ The optional `activationCommand` is a legacy deployment-owned executable hook.
 Leave it unset when platform operations owns activation: the factory then waits
 for that owner and resumes readiness checks afterward. Do not introduce a new
 restart wrapper or point the hook at a lifecycle command during shared Gateway
-work. Existing hook retirement belongs to the deployment owner under
-[deployment ownership](DEPLOYMENT_OWNERSHIP.md). The at-most-once activation
+work. The at-most-once activation
 attempt behavior remains for existing deployments; ambiguous failures never
 trigger repeated restarts.
 
@@ -294,8 +292,7 @@ After the owner confirms, call:
 performs a fresh readiness check. A resume first records the first unfinished
 step, which also downgrades an earlier readiness receipt, and re-proves the
 workspace seed. An operation recorded before the workspace step existed
-is seeded on its next resume. An operation recorded while it waited for a
-Vertex corpus (`creating_corpus`, `waiting_for_corpus`) resumes without one. Spec changes for an existing id are refused.
+is seeded on its next resume. Spec changes for an existing id are refused.
 Never delete and recreate an operation to work around a provider failure.
 
 The route to the new agent is installed before its Telegram account is enabled,

@@ -2,8 +2,8 @@
 //
 //   1. the PDF text layer (pdftotext, in the caller);
 //   2. DeepSeek-OCR, with its native "Free OCR." prompt, through the OCR
-//      profile of a local model router (Delphi's `delphi/vision-quality`);
-//   3. the router's deep vision profile (`delphi/vision-deep`) for pages
+//      profile of a local model router (default `delphi/vision-quality`);
+//   3. the router's deep vision profile (default `delphi/vision-deep`) for pages
 //      DeepSeek reads badly: empty, looping, garbled or table pages.
 //
 // Figure descriptions use the deep profile too. Both are OpenAI-compatible chat
@@ -13,9 +13,9 @@
 
 import { OCR_MIN_CHARS, type FigureRecord } from './page-units.ts';
 
-/** The router profile for normal page OCR; DeepSeek-OCR backs it. */
+/** The default router profile for normal page OCR; DeepSeek-OCR backs it. Override with `OcrLanes.models.ocr`. */
 export const OCR_PROFILE = 'delphi/vision-quality';
-/** The router profile for hard pages and figures. */
+/** The default router profile for hard pages and figures. Override with `OcrLanes.models.deep`. */
 export const DEEP_PROFILE = 'delphi/vision-deep';
 // "Convert the document to markdown." returns empty or grounding-only output
 // on many scan pages; the native prompt reads them.
@@ -26,6 +26,8 @@ export interface OcrLanes {
   routerUrl: string;
   /** The deep profile, for escalation and figures; on unless false. */
   deep?: boolean;
+  /** Model (profile) names the router serves; each defaults to its exported constant. */
+  models?: { ocr?: string; deep?: string; transcription?: string };
   fetch?: typeof fetch;
   timeoutMs?: number;
 }
@@ -106,7 +108,7 @@ async function chat(profile: string, img: Uint8Array, text: string, maxTokens: n
 
 async function deepseek(img: Uint8Array, lanes: OcrLanes): Promise<{ text: string; call: LaneCall }> {
   const t = Date.now();
-  const r = await chat(OCR_PROFILE, img, DEEPSEEK_OCR_PROMPT, 4096, lanes);
+  const r = await chat(lanes.models?.ocr || OCR_PROFILE, img, DEEPSEEK_OCR_PROMPT, 4096, lanes);
   const text = stripGrounding(r.text);
   return { text, call: { lane: 'deepseek-ocr', finish: r.finish, chars: text.length, ms: Date.now() - t, ...(looksLikeRefusal(text) ? { refusal: true } : {}) } };
 }
@@ -115,7 +117,7 @@ async function deepseek(img: Uint8Array, lanes: OcrLanes): Promise<{ text: strin
 export async function visionCall(img: Uint8Array, prompt: string, tag: string, lanes: OcrLanes): Promise<{ text: string; call: LaneCall }> {
   if (!deepLane(lanes)) throw new Error('the deep vision profile is off');
   const t = Date.now();
-  const r = await chat(DEEP_PROFILE, img, `[${tag}] ${prompt}`, 6000, lanes);
+  const r = await chat(lanes.models?.deep || DEEP_PROFILE, img, `[${tag}] ${prompt}`, 6000, lanes);
   return { text: r.text, call: { lane: 'vision', finish: r.finish, chars: r.text.length, ms: Date.now() - t, ...(looksLikeRefusal(r.text) ? { refusal: true } : {}) } };
 }
 

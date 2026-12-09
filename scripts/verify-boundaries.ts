@@ -12,8 +12,14 @@ const secretPatterns = HIGH_CONFIDENCE_SECRET_PATTERNS;
 // Owner agents, hosts, people and private products never enter this public
 // repository: fixtures and examples use neutral names (example, expert-a,
 // research, governance). The LICENSE copyright line is the one sanctioned place
-// for the owner's name.
+// for the owner's name. The README and the listing issue template may name the
+// marketplace that serves experts built here, and nothing else.
 const ownerNameAllowed = new Set(['LICENSE']);
+const ownerWordsAllowed: Record<string, readonly string[]> = {
+  'README.md': ['devic'],
+  '.github/ISSUE_TEMPLATE/list-an-expert.md': ['devic'],
+  'scripts/verify-boundaries.ts': ['devic'],
+};
 const homePathPattern = /(?:\/Users|\/home)\/[A-Za-z0-9._-]+\/(?:Code|Library|Documents|Dropbox|\.)/;
 
 for (const path of tracked) {
@@ -31,7 +37,7 @@ for (const path of tracked) {
   if (active && /['"]@?olympus(?:\/|['"])/i.test(text)) {
     failures.push(`${path}: active code depends on another project's private modules`);
   }
-  const ownerWords = ownerNameAllowed.has(path) ? [] : ownerWordsIn(text);
+  const ownerWords = ownerNameAllowed.has(path) ? [] : ownerWordsIn(text).filter((word) => !ownerWordsAllowed[path]?.includes(word));
   if (ownerWords.length > 0) {
     failures.push(`${path}: owner-specific agent, host, person or product name (${ownerWords.join(', ')}); use a neutral name`);
   }

@@ -32,6 +32,18 @@ function lanes(deepseekText: string, visionText: string, calls: string[]) {
 }
 
 describe('local page OCR', () => {
+  test('the router model names can be configured', async () => {
+    const models: string[] = [];
+    const fetchImpl = (async (_url: string, init: RequestInit) => {
+      const body = JSON.parse(String(init.body));
+      models.push(body.model);
+      return Response.json({ choices: [{ finish_reason: 'stop', message: { content: body.model === 'my/ocr' ? '' : prose } }] });
+    }) as unknown as typeof fetch;
+    const r = await ocrPage(new Uint8Array(DENSE_PAGE_JPEG_BYTES), 't', { routerUrl: 'http://router.invalid/v1', fetch: fetchImpl, models: { ocr: 'my/ocr', deep: 'my/deep' } });
+    expect(r.parser).toBe('vision');
+    expect(models).toEqual(['my/ocr', 'my/deep']);
+  });
+
   test('a usable DeepSeek reading is kept, with its native prompt and no escalation', async () => {
     const calls: string[] = [];
     const r = await ocrPage(new Uint8Array([1]), 't', lanes(prose, 'unused', calls));

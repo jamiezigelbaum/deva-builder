@@ -7,12 +7,11 @@ questions, and per-stage timing: what a baseline of the current pipeline and a
 comparison against another retrieval backend need. It is an explicit operator
 workflow: the deployed worker does not run evals automatically.
 
-The worker searches a page library but no longer answers questions (its Vertex
-answer path was removed on 2026-10-25), so the runner executes only a schema-2
-set in passages mode, through `domain_library` search. A schema-1 set, and
-answer or `both` mode, are refused; answers are evaluated through the agent.
-The schema-1 and answer-run sections below describe receipts written before
-then.
+The worker searches a page library but does not write answers, so the runner
+executes only a schema-2 set in passages mode, through `domain_library`
+search. A schema-1 set, and answer or `both` mode, are refused; answers are
+evaluated through the agent. The schema-1 and answer-run sections below
+describe receipts written by earlier versions.
 
 Eval questions belong to the individual agent repository, for example
 `<agent-repo>/library/eval-questions.json`. They may contain private domain

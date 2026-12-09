@@ -478,6 +478,11 @@ export class DomainExpertService {
     const lanesConfig = {
       routerUrl: options.ocrLanes?.routerUrl ?? (process.env.EXPERT_AGENTS_DOMAIN_EXPERT_OCR_ROUTER_URL?.trim() || undefined),
       deep: options.ocrLanes?.deep ?? process.env.EXPERT_AGENTS_DOMAIN_EXPERT_OCR_DEEP_LANE?.trim() !== 'off',
+      models: {
+        ocr: process.env.EXPERT_AGENTS_DOMAIN_EXPERT_OCR_MODEL?.trim() || undefined,
+        deep: process.env.EXPERT_AGENTS_DOMAIN_EXPERT_OCR_DEEP_MODEL?.trim() || undefined,
+        transcription: process.env.EXPERT_AGENTS_DOMAIN_EXPERT_TRANSCRIPTION_MODEL?.trim() || undefined,
+      },
     };
     const writerUrlOf = (database?: string): string | undefined => database === undefined
       ? options.pageIndexWriterDatabaseUrl ?? process.env.EXPERT_AGENTS_DOMAIN_EXPERT_PAGE_INDEX_WRITER_DATABASE_URL
@@ -490,6 +495,7 @@ export class DomainExpertService {
       ...(lanesConfig.routerUrl ? { lanes: {
         routerUrl: lanesConfig.routerUrl,
         deep: lanesConfig.deep,
+        models: lanesConfig.models,
         ...(options.ocrLanes?.fetch ? { fetch: options.ocrLanes.fetch } : {}),
       } } : {}),
       writer: (database) => {

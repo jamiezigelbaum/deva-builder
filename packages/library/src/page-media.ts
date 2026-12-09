@@ -2,7 +2,7 @@
 // sections that cite timestamps instead of pages.
 //
 // The media is downmixed to 16 kHz mono with ffmpeg, then transcribed by the
-// transcription profile (`delphi/transcription`, Whisper) of the same local
+// transcription profile (default `delphi/transcription`, Whisper) of the same local
 // model router the OCR lanes use. Nothing on this path is a cloud model or can
 // refuse. Segments are grouped into paragraphs that open with their start time
 // (`[00:12:31]`), and paragraphs into sections of about 600 words (a few minutes
@@ -18,7 +18,7 @@ import { unitName, type PageUnit } from './page-units.ts';
 
 const run = promisify(execFile);
 
-/** The router profile for speech to text. */
+/** The default router profile for speech to text. Override with `OcrLanes.models.transcription`. */
 export const TRANSCRIPTION_PROFILE = 'delphi/transcription';
 
 /** Media the page library transcribes, by file extension. */
@@ -65,10 +65,11 @@ async function downmix(file: string, dir: string): Promise<string> {
 export async function transcribeMedia(file: string, lanes: OcrLanes): Promise<Transcript> {
   const dir = await mkdtemp(join(tmpdir(), 'page-media-'));
   const t = Date.now();
+  const model = lanes.models?.transcription || TRANSCRIPTION_PROFILE;
   try {
     const audio = await downmix(file, dir);
     const form = new FormData();
-    form.set('model', TRANSCRIPTION_PROFILE);
+    form.set('model', model);
     form.set('response_format', 'verbose_json');
     form.set('temperature', '0');
     form.set('file', new Blob([new Uint8Array(await readFile(audio))], { type: 'audio/flac' }), 'audio.flac');
@@ -86,7 +87,7 @@ export async function transcribeMedia(file: string, lanes: OcrLanes): Promise<Tr
     }
     if (!res.ok) {
       const detail = (await res.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 160);
-      throw new Error(`transcription_lane_failed: ${TRANSCRIPTION_PROFILE} answered ${res.status} ${detail}`.trim());
+      throw new Error(`transcription_lane_failed: ${model} answered ${res.status} ${detail}`.trim());
     }
     const body = await res.json() as { duration?: unknown; segments?: unknown; text?: unknown };
     const segments = (Array.isArray(body.segments) ? body.segments : [])

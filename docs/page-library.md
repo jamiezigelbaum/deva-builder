@@ -1,7 +1,6 @@
 # Page library
 
-The page library is every expert's library (owner decision 2026-10-20, after
-that day's retrieval test). It has three pieces:
+The page library is every expert's library. It has three pieces:
 
 - a parse-once lane that turns every original into page-addressed units, read
   locally so that no page can be refused;
@@ -10,8 +9,7 @@ that day's retrieval test). It has three pieces:
   look at pages.
 
 New experts get one from the factory, and every worker route declares a
-`pageLibrary` (section 3). The worker's Vertex retrieval path was removed on
-2026-10-25.
+`pageLibrary` (section 3).
 
 ## 1. Parse once: page-addressed units
 
@@ -27,12 +25,13 @@ derivative keyed by the original's SHA-256:
 this order, and no cloud model is on the path:
 
 1. The PDF text layer (`pdftotext`). Most pages need nothing more.
-2. DeepSeek-OCR, through the OCR profile (`delphi/vision-quality`) of a local
-   model router (`OCR_ROUTER_URL`, OpenAI-compatible), with its native prompt
+2. DeepSeek-OCR, through the OCR model of a local OpenAI-compatible model
+   router (`OCR_ROUTER_URL`; model name `OCR_MODEL`, default
+   `delphi/vision-quality`), with its native prompt
    `<image>\nFree OCR.`. The markdown prompt returns empty output on many scan
    pages.
-3. The router's deep profile (`delphi/vision-deep`), for pages DeepSeek reads
-   badly:
+3. The router's deep vision model (`OCR_DEEP_MODEL`, default
+   `delphi/vision-deep`), for pages DeepSeek reads badly:
    - a dense page that yields little text;
    - a looping or garbled reading;
    - a table.
@@ -61,8 +60,10 @@ cut at headings and never mid-paragraph. A text source's YAML front matter
 as text.
 
 **Audio and video** are downmixed to 16 kHz mono (`ffmpeg`) and transcribed by
-the router's transcription profile (`delphi/transcription`, local Whisper; an
-on-demand Delphi lane an operator starts). The transcript becomes sections of
+the router's transcription model (local Whisper; `TRANSCRIPTION_MODEL`,
+default `delphi/transcription`). The worker reads the same three names from
+`EXPERT_AGENTS_DOMAIN_EXPERT_OCR_MODEL`, `…_OCR_DEEP_MODEL` and
+`…_TRANSCRIPTION_MODEL`. The transcript becomes sections of
 about 600 words (`s0001`, a few minutes of speech) whose paragraphs open with
 their start time (`[00:12:31]`). Each section keeps its time range, and its
 citation names that range instead of a section number. The transcript is
@@ -114,9 +115,8 @@ reranked by Voyage.
 - **One vector index for every source.** All libraries in a database share one
   HNSW index, and the source filter applies after it. A plain HNSW scan
   returns at most `ef_search` (400) rows across all sources, so a source
-  sharing the index with a larger one came back short (measured on 2026-11-10:
-  governance, 38% of the chunks, got 366 and 371 of 400 on two of three
-  probes). The vector arm therefore runs an iterative scan
+  sharing the index with a larger one came back short (a source holding 38% of
+  the chunks got 366 and 371 of 400 on two of three probes). The vector arm therefore runs an iterative scan
   (`hnsw.iterative_scan = relaxed_order`, up to 200,000 tuples) and puts the
   rows back in distance order, which needs **pgvector 0.8 or newer**. Searches
   inside one book skip the index and scan that book's chunks exactly.
@@ -137,7 +137,7 @@ reranked by Voyage.
   rerank score only lowered accuracy on the golden set; `rerank-2.5` edged
   `rerank-3` on conceptual questions.
   - Keyword arm: the query's content words **ORed** (a sentence query is not
-    an AND of every word, the failure that made GBrain's keyword arm useless
+    an AND of every word, the failure that makes a plain keyword arm useless
     on whole questions), each chunk scored by the summed IDF of the words it
     holds. Words in over a fifth of the chunks are dropped. Plain `ts_rank`
     over ORed words favours long chunks full of common words: on the golden
@@ -255,8 +255,8 @@ owner deployment.
 
 The OpenClaw plugin registers it as the gateway tool `domain_library`; a
 `view_page` image reaches the model as an image block, not base64 text. The
-`domain-research` skill tells the agent how to use it. The 2026-10-20 test
-found two things an agent's instructions need:
+`domain-research` skill tells the agent how to use it. Testing found two
+things an agent's instructions need:
 - abstain when the library is silent;
 - a larger step budget (about 30) for synthesis.
 
@@ -325,8 +325,8 @@ the same name). It runs the same parse code as the operator CLI
 - **Nothing silent.** A page whose lane failed, a page without an OCR lane, a
   reading no vision lane re-read and a figure page nobody described are each
   listed. A source that could not be fetched or transcribed fails with its
-  reason (for example `transcription_lane_unavailable` when Delphi's
-  transcription lane is stopped); there is no other lane to fall back to. A
+  reason (for example `transcription_lane_unavailable` when the router's
+  transcription model is not running); there is no other lane to fall back to. A
   job with any failed page or source ends `done_with_failures`.
 - **Acquisitions.** `annas_archive_import` with `ingest: true` on a domain with
   a page library queues a `library_ingest` job and answers with its `job_id`;
@@ -468,13 +468,9 @@ writes no answers for a page library, so answer mode is refused there; answers
 are evaluated through the agent. The factory scaffolds a schema-2 passages set
 in `library/eval-questions.json`.
 
-Eval sets and receipts live in each agent's own repository, never here. The
-page library was scored on the same questions as Vertex. Each passage is
-scored three ways:
+Eval sets and receipts live in each agent's own repository, never here. Each
+passage is scored three ways:
 - the repo rule (`scripts/retrieval-eval.ts`): source match plus ordered-word
   quote coverage;
 - a source-blind quote rule;
 - for page units, the pinned evidence unit.
-
-Before any agent run, the engine must match GBrain's one-shot result from
-the test: passage@5 0.66 overall and 0.53 on conceptual questions.
