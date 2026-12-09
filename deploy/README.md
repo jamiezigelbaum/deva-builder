@@ -87,8 +87,8 @@ it exactly like a packaged release. The host needs a git clone over https
 used) and Bun `1.3.14`:
 
 ```sh
-git clone https://github.com/jamiezigelbaum/expert-agents.git "$HOME/build/expert-agents-<sha>"
-cd "$HOME/build/expert-agents-<sha>" && git checkout <sha>
+git clone https://github.com/jamiezigelbaum/deva-builder.git "$HOME/build/deva-builder-<sha>"
+cd "$HOME/build/deva-builder-<sha>" && git checkout <sha>
 bun install --frozen-lockfile && bun run build && bun run package:deploy
 ```
 

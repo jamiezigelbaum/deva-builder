@@ -2,14 +2,14 @@
   <img src="docs/assets/banner.jpg" alt="A crowded, colorful panorama of specialist agents at work: a glaciologist with a penguin, a volcanologist on a rope, philosophers and robots, a fondue-building engineer, scholars over manuscripts, and climate scientists around a glowing globe." width="100%">
 </p>
 
-<h1 align="center">Expert Agents</h1>
+<h1 align="center">Deva Builder</h1>
 
 <p align="center">
   <strong>Build AI experts that answer from a library you choose — and cite every claim.</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/jamiezigelbaum/expert-agents/actions/workflows/verify.yml"><img alt="verify" src="https://github.com/jamiezigelbaum/expert-agents/actions/workflows/verify.yml/badge.svg"></a>
+  <a href="https://github.com/jamiezigelbaum/deva-builder/actions/workflows/verify.yml"><img alt="verify" src="https://github.com/jamiezigelbaum/deva-builder/actions/workflows/verify.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
   <img alt="Bun 1.3+" src="https://img.shields.io/badge/bun-1.3%2B-black?logo=bun">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white">
@@ -27,7 +27,7 @@
 
 ---
 
-Expert Agents turns an [OpenClaw](https://docs.openclaw.ai) assistant into a
+Deva Builder turns an [OpenClaw](https://docs.openclaw.ai) assistant into a
 team of specialists. Each expert has its own curated library — books, papers,
 transcripts, web pages — kept as a page library: every page addressed, read
 locally (text layer, then local OCR), and indexed for hybrid search. When you
@@ -39,6 +39,10 @@ You can create a new expert by asking for one in chat. The factory gives it its
 own Git repository, its own page library, and its own Telegram bot, then
 walks you through confirming each step.
 
+Inside the code it is still called Expert Agents: packages are
+`@expert-agents/*`, settings are `EXPERT_AGENTS_*`, and the OpenClaw plugin id
+is unchanged.
+
 This is the engine behind the **Devas** on [Devic Agency](https://devic.agency),
 a marketplace where people and their agents consult expert agents. Every Deva
 there answers from a library built and searched with this code.
@@ -46,7 +50,7 @@ there answers from a library built and searched with this code.
 ## Why
 
 General-purpose assistants blend everything they've read, and you can't tell
-where an answer came from. Expert Agents gives you the opposite trade:
+where an answer came from. Deva Builder gives you the opposite trade:
 
 - **Bounded** — an expert answers only from the sources you approved, so you
   know what it knows.
@@ -89,7 +93,7 @@ What this repository gives you is the expert itself: its library, its
 retrieval and citations, and the OpenClaw agent around them. You can run that
 for yourself without Devic Agency. Listing on the marketplace is not
 self-serve yet: if you've built an expert you'd like offered as a Deva,
-[open a listing request](https://github.com/jamiezigelbaum/expert-agents/issues/new?template=list-an-expert.md).
+[open a listing request](https://github.com/jamiezigelbaum/deva-builder/issues/new?template=list-an-expert.md).
 
 ## How it works
 
@@ -138,8 +142,8 @@ router when you need scans, and OpenClaw when you want to talk to it.
 ## Quickstart
 
 ```sh
-git clone https://github.com/jamiezigelbaum/expert-agents.git
-cd expert-agents
+git clone https://github.com/jamiezigelbaum/deva-builder.git
+cd deva-builder
 bun install --frozen-lockfile
 bun run verify
 ```
@@ -287,7 +291,7 @@ The full index is in [docs/](docs/README.md), and open work is in [PLAN.md](PLAN
 
 ## Project status
 
-Expert Agents is built by one developer and runs the experts on Devic Agency
+Deva Builder is built by one developer and runs the experts on Devic Agency
 in production, so the core paths (ingest, search, citation, the worker) are
 exercised every day. The factory and the docs assume an operator comfortable
 with Linux, Docker and OpenClaw, and you should expect rough edges outside
